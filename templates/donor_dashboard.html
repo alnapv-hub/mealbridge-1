@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Donor Dashboard | MealBridge</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<header class="navbar">
+    <a href="/" class="logo">Meal<span>Bridge.</span></a>
+
+    <div class="nav-buttons">
+        <span>Welcome, {{ session.get('user_name') }}</span>
+        <a href="{{ url_for('logout') }}" class="login-btn">Logout</a>
+    </div>
+</header>
+
+<main class="dashboard-container">
+
+    <div class="dashboard-heading">
+        <p class="section-label">DONOR PANEL</p>
+        <h1>Donor Dashboard</h1>
+        <p>Share surplus food and make a difference in someone's life.</p>
+    </div>
+
+    <div class="dashboard-cards">
+
+        <div class="dashboard-card">
+            <h3>My Donations</h3>
+            <p>Manage your food donations.</p>
+            <a href="{{ url_for('my_listed_food') }}"> View Donations → </a>
+        </div>
+
+        <div class="dashboard-card">
+            <h3>Add Food Donation</h3>
+            <p>Share your available surplus food.</p>
+            <a href="{{ url_for('add_food') }}">Add Surplus Food →</a>
+        </div>
+
+        <div class="dashboard-card">
+            <h3>Requests</h3>
+            <p>Check requests from food receivers.</p>
+            <a href="#">View Requests →</a>
+        </div>
+
+    </div>
+
+    <section class="dashboard-welcome">
+        <h2>Every Donation Matters!</h2>
+        <p>
+            Your small contribution can bring happiness
+            and hope to someone in need.
+        </p>
+    </section>
+
+</main>
+
+</body>
+</html>

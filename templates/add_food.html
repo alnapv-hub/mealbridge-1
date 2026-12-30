@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Add Surplus Food | MealBridge</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <div class="dashboard-container">
+
+        <div class="dashboard-heading">
+            <p class="section-label">FOOD PROVIDER</p>
+            <h1>Add Surplus Food</h1>
+            <p>List your surplus food at an affordable price.</p>
+        </div>
+
+        <form method="POST"
+              action="{{ url_for('add_food') }}"
+              enctype="multipart/form-data">
+
+            <label>Food Name</label>
+            <input type="text" name="food_name"
+                   placeholder="Example: Chicken Puff" required>
+
+            <label>Quantity Available</label>
+            <input type="number" name="quantity"
+                   placeholder="Enter quantity" min="1" required>
+
+            <label>Food Type</label>
+            <input type="text" name="food_type"
+                   placeholder="Example: Snacks">
+
+            <label>Expiry Date</label>
+            <input type="date"
+                   id="expiry_date"
+                   name="expiry_date"
+                   required>
+
+            <small style="color:#16834b;">
+                Select today or a future date. Expired food cannot be listed.
+            </small>
+
+            <label>Shop Pickup Location</label>
+            <input type="text" name="pickup_location"
+                   placeholder="Enter shop address" required>
+
+            <label>Original Price (₹)</label>
+            <input type="number" name="original_price"
+                   step="0.01" min="0.01"
+                   placeholder="Example: 18" required>
+
+            <label>MealBridge Price (₹)</label>
+            <input type="number" name="discounted_price"
+                   step="0.01" min="0.01"
+                   placeholder="Example: 10" required>
+
+            <label>Upload Food Image</label>
+            <input type="file" name="food_image"
+                   accept="image/*" required>
+
+            <label>Description</label>
+            <textarea name="description"
+                      placeholder="Enter food details"></textarea>
+
+            <button type="submit">Add Food</button>
+
+        </form>
+    </div>
+
+    <script>
+        const expiryInput = document.getElementById("expiry_date");
+
+        const today = new Date();
+        const localDate = new Date(
+            today.getTime() - today.getTimezoneOffset() * 60000
+        ).toISOString().split("T")[0];
+
+        expiryInput.min = localDate;
+    </script>
+
+</body>
+</html>

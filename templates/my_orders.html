@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Orders | MealBridge</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        body {
+            background: #f4f8f5;
+            font-family: Arial, sans-serif;
+        }
+
+        .orders-container {
+            max-width: 1100px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+
+        .orders-heading h1 {
+            color: #173f2b;
+            font-size: 32px;
+        }
+
+        .orders-heading p {
+            color: #777;
+        }
+
+        .order-card {
+            background: white;
+            padding: 25px;
+            margin-top: 20px;
+            border-radius: 15px;
+            border: 1px solid #e5eee8;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        }
+
+        .order-top {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .food-image {
+            width: 150px;
+            height: 130px;
+            object-fit: cover;
+            border-radius: 12px;
+        }
+
+        .food-details h3 {
+            color: #174d32;
+            margin-bottom: 10px;
+        }
+
+        .order-card p {
+            color: #555;
+            line-height: 1.7;
+            margin: 7px 0;
+            overflow-wrap: anywhere;
+        }
+
+        .order-info {
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #e5eee8;
+        }
+
+        .status {
+            display: inline-block;
+            background: #d9f5e3;
+            color: #176b38;
+            padding: 7px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .map-link {
+            display: inline-block;
+            margin: 8px 0 15px;
+            background: #16834b;
+            color: white;
+            padding: 10px 16px;
+            border-radius: 7px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .map-link:hover {
+            background: #116638;
+        }
+
+        .empty-orders {
+            background: white;
+            padding: 35px;
+            margin-top: 25px;
+            border-radius: 15px;
+            text-align: center;
+            color: #777;
+        }
+
+        .explore-btn {
+            display: inline-block;
+            margin-top: 15px;
+            background: #16834b;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 7px;
+            text-decoration: none;
+        }
+
+        @media (max-width: 600px) {
+            .orders-container {
+                margin: 20px auto;
+            }
+
+            .food-image {
+                width: 100%;
+                height: 190px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="navbar">
+    <a href="/" class="logo">Meal<span>Bridge.</span></a>
+
+    <div class="nav-buttons">
+        <a href="{{ url_for('logout') }}" class="login-btn">Logout</a>
+    </div>
+</header>
+
+<main class="orders-container">
+
+    <div class="orders-heading">
+        <h1>My Orders</h1>
+        <p>Track your MealBridge orders here.</p>
+
+        <a href="{{ url_for('receiver_dashboard') }}"
+           style="display:inline-block; margin-top:15px; margin-bottom:15px; color:#16834b; text-decoration:none; font-weight:bold;">
+            ← Back to Dashboard
+        </a>
+    </div>
+
+    {% for order in orders %}
+
+    <div class="order-card">
+
+        <div class="order-top">
+
+            {% if order.image_url %}
+                <img
+                    src="{{ url_for('static', filename=order.image_url) }}"
+                    alt="{{ order.food_name }}"
+                    class="food-image">
+            {% else %}
+                <div class="food-image"
+                     style="background:#e5eee8; display:flex; align-items:center; justify-content:center;">
+                    Food Image
+                </div>
+            {% endif %}
+
+            <div class="food-details">
+                <h3>{{ order.food_name }}</h3>
+                <p>Order ID: #{{ order.id }}</p>
+                <p>Quantity: {{ order.quantity }}</p>
+                <p>Total Amount: ₹{{ order.total_amount }}</p>
+            </div>
+
+        </div>
+
+        <div class="order-info">
+
+            <p>
+                <strong>Order Date:</strong>
+                {{ order.order_date }}
+            </p>
+
+            <p>
+                <strong>Delivery Mobile:</strong>
+                {{ order.delivery_phone or 'Not provided' }}
+            </p>
+
+            <p>
+                <strong>Delivery Address:</strong>
+                {{ order.delivery_address or 'Not provided' }}
+            </p>
+
+            <p>
+                <strong>Payment Method:</strong>
+                {{ order.payment_method or 'Not selected' }}
+            </p>
+
+            <p><strong>Current Location:</strong></p>
+
+            {% if order.current_location %}
+
+                <a
+                    href="https://www.google.com/maps?q={{ order.current_location|urlencode }}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="map-link">
+                    📍 Open Location in Google Maps
+                </a>
+
+            {% else %}
+
+                <p>Location not shared.</p>
+
+            {% endif %}
+
+            <p><strong>Order Status:</strong></p>
+
+            <span class="status">
+                {{ order.status|title }}
+            </span>
+
+        </div>
+
+    </div>
+
+    {% else %}
+
+    <div class="empty-orders">
+        <h2>No Orders Yet!</h2>
+        <p>Your orders will appear here after placing an order.</p>
+
+        <a href="{{ url_for('available_food') }}" class="explore-btn">
+            Explore Food
+        </a>
+    </div>
+
+    {% endfor %}
+
+</main>
+
+</body>
+</html>

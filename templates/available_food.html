@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Available Food | MealBridge</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .search-container {
+            margin-bottom: 30px;
+        }
+
+        #foodSearch {
+            width: 100%;
+            max-width: 450px;
+            padding: 14px;
+            border: 1px solid #dce5df;
+            border-radius: 10px;
+            font-size: 16px;
+        }
+
+        .food-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+        }
+
+        .food-card {
+            background: white;
+            border: 1px solid #e5eee8;
+            border-radius: 15px;
+            padding: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        }
+
+        .food-image {
+            width: 100%;
+            height: 190px;
+            object-fit: cover;
+            border-radius: 12px;
+        }
+
+        .food-info h3 {
+            color: #174d32;
+            margin-top: 12px;
+        }
+
+        .food-info h2 {
+            color: #16834b;
+        }
+
+        .food-info del {
+            color: #888;
+            font-size: 16px;
+        }
+
+        .food-info button {
+            background: #16834b;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .food-info button:hover {
+            background: #0d5c32;
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="navbar">
+    <a href="/" class="logo">Meal<span>Bridge.</span></a>
+
+    <div class="nav-buttons">
+        <span>Welcome, {{ session.get('user_name') }}</span>
+        <a href="{{ url_for('logout') }}" class="login-btn">Logout</a>
+    </div>
+</header>
+
+<main class="dashboard-container">
+    <a href="{{ url_for('receiver_dashboard') }}" style="display:inline-block; margin-bottom:20px; color:#16834b; text-decoration:none; font-weight:bold;"> ← Back to Dashboard </a>
+    <div class="dashboard-heading">
+        <p class="section-label">MEALBRIDGE MARKETPLACE</p>
+        <h1>Available Surplus Food</h1>
+        <p>Discover fresh surplus food at affordable prices.</p>
+    </div>
+
+    <!-- Search Food -->
+    <div class="search-container">
+        <input
+            type="text"
+            id="foodSearch"
+            placeholder="🔍 Search food items..."
+        >
+    </div>
+
+    <!-- Food Items -->
+    <div class="food-grid">
+
+        {% for food in foods %}
+
+        <div class="food-card"
+             data-name="{{ food.food_name|lower }}">
+
+            {% if food.image_url %}
+                <img
+                    class="food-image"
+                    src="{{ url_for('static', filename=food.image_url) }}"
+                    alt="{{ food.food_name }}"
+                >
+            {% else %}
+                <div class="food-placeholder">🍽️</div>
+            {% endif %}
+
+            <div class="food-info">
+
+                <h3>{{ food.food_name }}</h3>
+
+                <p>{{ food.food_type or 'Food' }}</p>
+
+                <h2>
+                    ₹{{ food.discounted_price }}
+                    <del>₹{{ food.original_price }}</del>
+                </h2>
+
+                <p>Quantity: {{ food.quantity }}</p>
+
+                <p>Location: {{ food.pickup_location }}</p>
+
+                <p>Expiry: {{ food.expiry_date }}</p>
+
+                <a href="{{ url_for('place_order', food_id=food.id) }}" class="order-btn"> Order Now </a>
+
+            </div>
+
+        </div>
+
+        {% else %}
+
+            <p>No food items are currently available.</p>
+
+        {% endfor %}
+
+        <p id="noResults" style="display:none;">
+            No matching food items found.
+        </p>
+
+    </div>
+
+</main>
+
+<script>
+    const searchInput = document.getElementById("foodSearch");
+    const foodCards = document.querySelectorAll(".food-card");
+    const noResults = document.getElementById("noResults");
+
+    searchInput.addEventListener("input", function () {
+
+        const searchValue = this.value.trim().toLowerCase();
+        let visibleCount = 0;
+
+        foodCards.forEach(function (card) {
+
+            const foodName = card.getAttribute("data-name");
+
+            if (foodName.includes(searchValue)) {
+                card.style.display = "";
+                visibleCount++;
+            } else {
+                card.style.display = "none";
+            }
+
+        });
+
+        noResults.style.display =
+            visibleCount === 0 ? "block" : "none";
+
+    });
+</script>
+
+</body>
+</html>

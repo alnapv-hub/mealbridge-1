@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Place Order | MealBridge</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        body {
+            background: #f4f8f5;
+            font-family: Arial, sans-serif;
+            margin: 0;
+        }
+
+        .order-page {
+            min-height: 85vh;
+            display: flex;
+            justify-content: center;
+            padding: 30px 15px;
+        }
+
+        .order-box {
+            width: 100%;
+            max-width: 520px;
+            background: white;
+            padding: 30px;
+            border-radius: 18px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.07);
+            box-sizing: border-box;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #16834b;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        h1, h2 {
+            color: #173f2b;
+        }
+
+        .order-label {
+            color: #16834b;
+            font-size: 13px;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        .description {
+            color: #777;
+            line-height: 1.5;
+        }
+
+        .price-box {
+            background: #eaf6ee;
+            padding: 15px;
+            border-radius: 12px;
+            margin: 18px 0;
+        }
+
+        .price-box h2 {
+            color: #16834b;
+            margin: 5px 0;
+        }
+
+        label {
+            display: block;
+            color: #174d32;
+            font-weight: 600;
+            margin: 16px 0 8px;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #dce5df;
+            border-radius: 10px;
+            font-size: 15px;
+            box-sizing: border-box;
+        }
+
+        textarea {
+            min-height: 90px;
+            resize: vertical;
+        }
+
+        .location-btn {
+            margin-top: 12px;
+            padding: 12px 15px;
+            background: #eaf6ee;
+            color: #16834b;
+            border: 1px solid #16834b;
+            border-radius: 9px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .location-btn:hover {
+            background: #d8efdf;
+        }
+
+        .location-status {
+            font-size: 13px;
+            color: #16834b;
+            margin-top: 10px;
+        }
+
+        .map-link {
+            display: none;
+            margin-top: 12px;
+            padding: 12px;
+            background: #eaf6ee;
+            border-radius: 9px;
+            color: #16834b;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .payment-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 13px;
+            border: 1px solid #dce5df;
+            border-radius: 10px;
+            margin: 10px 0;
+        }
+
+        .payment-option input {
+            width: auto;
+            margin: 0;
+        }
+
+        .payment-option label {
+            margin: 0;
+            cursor: pointer;
+        }
+
+        #upiInfo {
+            display: none;
+            background: #eaf6ee;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 12px;
+            color: #174d32;
+            font-size: 14px;
+        }
+
+        .confirm-btn {
+            width: 100%;
+            padding: 15px;
+            margin-top: 22px;
+            background: #16834b;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .confirm-btn:hover {
+            background: #0d5c32;
+        }
+
+        @media(max-width:480px) {
+            .order-box {
+                padding: 22px 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="navbar">
+    <a href="/" class="logo">Meal<span>Bridge.</span></a>
+
+    <div class="nav-buttons">
+        <a href="{{ url_for('logout') }}" class="login-btn">Logout</a>
+    </div>
+</header>
+
+<main class="order-page">
+
+<div class="order-box">
+
+    <a href="{{ url_for('available_food') }}" class="back-link">
+        ← Back to Available Food
+    </a>
+
+    <p class="order-label">MEALBRIDGE MARKETPLACE</p>
+
+    <h1>Place Your Order</h1>
+
+    <p class="description">
+        Order affordable surplus food.
+    </p>
+
+    <h2>{{ food.food_name }}</h2>
+
+    <div class="price-box">
+        <p>Price per item</p>
+        <h2>₹{{ food.discounted_price }}</h2>
+    </div>
+
+    <form method="POST">
+
+        <!-- Quantity -->
+
+        <label for="quantity">Quantity</label>
+
+        <input
+            type="number"
+            id="quantity"
+            name="quantity"
+            min="1"
+            max="{{ food.quantity }}"
+            value="1"
+            required
+        >
+
+        <!-- Total Amount -->
+
+        <div class="price-box">
+            <p>Total Amount</p>
+            <h2 id="totalAmount">₹0.00</h2>
+        </div>
+
+        <h2>Delivery Details</h2>
+
+        <!-- Mobile Number -->
+
+        <label for="delivery_phone">Mobile Number</label>
+
+        <input
+            type="tel"
+            id="delivery_phone"
+            name="delivery_phone"
+            placeholder="Enter 10-digit mobile number"
+            pattern="[6-9][0-9]{9}"
+            maxlength="10"
+            required
+        >
+
+        <!-- Manual Delivery Address -->
+
+        <label for="delivery_address">Delivery Address</label>
+
+        <textarea
+            id="delivery_address"
+            name="delivery_address"
+            placeholder="Enter House Name, Street, Area, City, District and PIN Code"
+            required
+        ></textarea>
+
+        <!-- Current GPS Location -->
+
+        <label>Current Location</label>
+
+        <button
+            type="button"
+            class="location-btn"
+            onclick="getCurrentLocation()">
+
+            📍 Use Current Location
+
+        </button>
+
+        <p class="location-status" id="locationStatus">
+            Current location not selected.
+        </p>
+
+        <!-- Hidden field to save GPS coordinates -->
+
+        <input
+            type="hidden"
+            name="current_location"
+            id="current_location"
+        >
+
+        <!-- Google Maps Link -->
+
+        <a
+            href="#"
+            id="mapLink"
+            class="map-link"
+            target="_blank"
+            rel="noopener noreferrer">
+
+            📍 View Current Location on Google Maps
+
+        </a>
+
+        <h2>Payment Method</h2>
+
+        <!-- UPI -->
+
+        <div class="payment-option">
+
+            <input
+                type="radio"
+                id="upi"
+                name="payment_method"
+                value="UPI"
+                required
+            >
+
+            <label for="upi">UPI Payment</label>
+
+        </div>
+
+        <!-- COD -->
+
+        <div class="payment-option">
+
+            <input
+                type="radio"
+                id="cod"
+                name="payment_method"
+                value="COD"
+            >
+
+            <label for="cod">Cash on Delivery</label>
+
+        </div>
+
+        <div id="upiInfo">
+
+            <strong>UPI Demo Payment</strong>
+
+            <p>
+                Demo payment option selected.
+                No real payment will be collected.
+            </p>
+
+        </div>
+
+        <!-- Confirm Order -->
+
+        <button type="submit" class="confirm-btn">
+            Confirm Order →
+        </button>
+
+    </form>
+
+</div>
+</main>
+
+<script>
+
+    // Quantity and Total Amount
+
+    const quantityInput = document.getElementById("quantity");
+
+    const totalAmount = document.getElementById("totalAmount");
+
+    const pricePerItem = Number("{{ food.discounted_price }}");
+
+    function calculateTotal() {
+
+        let quantity = parseInt(quantityInput.value) || 0;
+
+        let total = quantity * pricePerItem;
+
+        totalAmount.textContent = "₹" + total.toFixed(2);
+    }
+
+    quantityInput.addEventListener("input", calculateTotal);
+
+    calculateTotal();
+
+
+    // Payment Selection
+
+    document.querySelectorAll(
+        'input[name="payment_method"]'
+    ).forEach(option => {
+
+        option.addEventListener("change", function() {
+
+            document.getElementById("upiInfo").style.display =
+                this.value === "UPI" ? "block" : "none";
+
+        });
+
+    });
+
+
+    // Current Location and Google Maps
+
+    function getCurrentLocation() {
+
+        const status = document.getElementById("locationStatus");
+
+        const locationInput = document.getElementById("current_location");
+
+        const mapLink = document.getElementById("mapLink");
+
+        if (!navigator.geolocation) {
+
+            status.textContent =
+                "Location is not supported by this browser.";
+
+            return;
+        }
+
+        status.textContent = "Getting your location...";
+
+        mapLink.style.display = "none";
+
+        locationInput.value = "";
+
+        navigator.geolocation.getCurrentPosition(
+
+            function(position) {
+
+                const latitude = position.coords.latitude;
+
+                const longitude = position.coords.longitude;
+
+                const coordinates = latitude + "," + longitude;
+
+                // Save coordinates separately
+
+                locationInput.value = coordinates;
+
+                // Create Google Maps link
+
+                const googleMapsURL =
+                    "https://www.google.com/maps?q=" + coordinates;
+
+                mapLink.href = googleMapsURL;
+
+                mapLink.style.display = "inline-block";
+
+                status.textContent =
+                    "Your current location captured successfully!";
+
+            },
+
+            function(error) {
+
+                status.textContent =
+                    "Unable to get location. Please allow location permission.";
+
+            },
+
+            {
+                enableHighAccuracy: true,
+                timeout: 15000,
+                maximumAge: 0
+            }
+
+        );
+
+    }
+
+</script>
+
+</body>
+</html>

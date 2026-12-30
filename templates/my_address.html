@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Addresses | MealBridge</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<header class="navbar">
+    <a href="/" class="logo">Meal<span>Bridge.</span></a>
+
+    <div class="nav-buttons">
+        <span>Welcome, {{ session.get('user_name') }}</span>
+        <a href="{{ url_for('logout') }}" class="login-btn">Logout</a>
+    </div>
+</header>
+
+<main class="dashboard-container">
+
+    <div class="dashboard-heading">
+        <p class="section-label">CUSTOMER PROFILE</p>
+        <h1>My Addresses</h1>
+        <p>Manage your saved delivery addresses.</p>
+    </div>
+
+    {% if addresses %}
+
+        <div class="dashboard-cards">
+
+            {% for address in addresses %}
+
+            <div class="dashboard-card">
+
+                <h3>{{ address.address_label }}</h3>
+
+                {% if address.is_default %}
+                    <p>Default Address</p>
+                {% endif %}
+
+                <p><strong>{{ address.recipient_name }}</strong></p>
+                <p>{{ address.phone }}</p>
+                <p>{{ address.house_name }}</p>
+
+                <p>
+                    {{ address.street or '' }}
+                    {{ address.area or '' }}
+                </p>
+
+                <p>
+                    {{ address.city }},
+                    {{ address.district or '' }}
+                </p>
+
+                <p>
+                    {{ address.state }} - {{ address.pincode }}
+                </p>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="dashboard-welcome">
+            <h2>No Saved Addresses</h2>
+            <p>You haven't added any delivery addresses yet.</p>
+        </div>
+
+    {% endif %}
+
+    <br>
+
+    <a href="{{ url_for('receiver_dashboard') }}"
+       class="login-btn">
+        Back to Dashboard
+    </a>
+
+</main>
+
+</body>
+</html>

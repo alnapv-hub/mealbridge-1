@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Receiver Dashboard | MealBridge</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<header class="navbar">
+    <a href="/" class="logo">Meal<span>Bridge.</span></a>
+
+    <div class="nav-buttons">
+        <span>Welcome, {{ session.get('user_name') }}</span>
+        <a href="{{ url_for('logout') }}" class="login-btn">Logout</a>
+    </div>
+</header>
+
+<main class="dashboard-container">
+
+    <div class="dashboard-heading">
+        <p class="section-label">RECEIVER PANEL</p>
+        <h1>Receiver Dashboard</h1>
+        <p>Discover available food donations and request food for those in need.</p>
+    </div>
+
+    <div class="dashboard-cards">
+
+        <div class="dashboard-card">
+            <h3>Available Food</h3>
+            <p>Explore food donations shared by donors.</p>
+            <a href="{{ url_for('available_food') }}">Explore Food →</a>
+        </div>
+
+        <div class="dashboard-card">
+            <h3>My Requests</h3>
+            <p>Track the status of your food requests.</p>
+            <div class="dashboard-card">
+            <h3>My Orders</h3>
+            <p>View your food orders and track their status.</p>
+            <a href="{{ url_for('my_orders') }}">View My Orders →</a>
+            </div>
+        </div>
+
+        <div class="dashboard-card">
+            <h3>My Profile</h3>
+            <p>Manage your account information.</p>
+            <a href="#">View Profile →</a>
+        </div>
+
+    </div>
+
+    <section class="dashboard-welcome">
+        <h2>Food is for Everyone!</h2>
+        <p>
+            MealBridge connects communities to make sure
+            surplus food reaches people who need it.
+        </p>
+    </section>
+
+</main>
+
+</body>
+</html>

@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Dashboard | MealBridge</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f7f4;
+            color: #26352b;
+        }
+
+        header {
+            background: #176b45;
+            color: white;
+            padding: 20px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        header h2 {
+            font-size: 25px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .notification-btn {
+            position: relative;
+            color: white;
+            text-decoration: none;
+            font-size: 25px;
+            padding: 5px;
+        }
+
+        .notification-count {
+            position: absolute;
+            top: -5px;
+            right: -8px;
+            background: #ff4545;
+            color: white;
+            font-size: 11px;
+            padding: 4px 6px;
+            border-radius: 50%;
+        }
+
+        .logout {
+            background: white;
+            color: #176b45;
+            text-decoration: none;
+            padding: 10px 18px;
+            border-radius: 7px;
+            font-weight: bold;
+        }
+
+        .container {
+            width: 88%;
+            margin: 35px auto;
+        }
+
+        .welcome {
+            margin-bottom: 30px;
+        }
+
+        .welcome h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .welcome p {
+            color: #68766c;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 22px;
+        }
+
+        .card {
+            display: block;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+            border-left: 5px solid #26945f;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 7px 18px rgba(0,0,0,0.12);
+        }
+
+        .card h3 {
+            color: #66736a;
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+
+        .card p {
+            font-size: 28px;
+            font-weight: bold;
+            color: #176b45;
+        }
+
+        .card span {
+            display: block;
+            margin-top: 12px;
+            color: #26945f;
+            font-size: 13px;
+        }
+
+        .section {
+            background: white;
+            padding: 25px;
+            margin-top: 30px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+        }
+
+        .section h2 {
+            margin-bottom: 18px;
+            color: #176b45;
+        }
+
+        .notification {
+            padding: 16px;
+            border-bottom: 1px solid #e5ece7;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .notification:last-child {
+            border-bottom: none;
+        }
+
+        .notification.unread {
+            background: #eff9f2;
+            border-radius: 8px;
+        }
+
+        .notification h4 {
+            margin-bottom: 7px;
+            color: #26352b;
+        }
+
+        .notification p {
+            color: #68766c;
+            line-height: 1.5;
+            font-size: 14px;
+        }
+
+        .notification small {
+            color: #89958c;
+            display: block;
+            margin-top: 7px;
+        }
+
+        .notification-type {
+            color: #176b45;
+            font-size: 12px;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+
+        .empty {
+            color: #87948a;
+            padding: 15px 0;
+        }
+
+        .mark-read {
+            border: none;
+            background: #176b45;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .mark-read:hover {
+            background: #105536;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #7a867d;
+        }
+
+        @media(max-width: 600px) {
+            header {
+                padding: 18px 5%;
+            }
+
+            .container {
+                width: 92%;
+            }
+
+            .notification {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>MealBridge Admin</h2>
+
+    <div class="header-right">
+
+        <a href="#notifications" class="notification-btn"
+           title="Notifications">
+            🔔
+
+            {% if unread_count|default(0) > 0 %}
+            <span class="notification-count">
+                {{ unread_count }}
+            </span>
+            {% endif %}
+        </a>
+
+        <a href="{{ url_for('logout') }}" class="logout">
+            Logout
+        </a>
+
+    </div>
+</header>
+
+
+<div class="container">
+
+    <div class="welcome">
+        <h1>Welcome, Admin!</h1>
+        <p>Manage and monitor the MealBridge platform.</p>
+    </div>
+
+
+    <!-- DASHBOARD CARDS -->
+
+    <div class="cards">
+
+        <a href="/admin/users" class="card">
+            <h3>Total Users</h3>
+            <p>{{ total_users|default(0) }}</p>
+            <span>View all users →</span>
+        </a>
+
+        <a href="/admin/providers" class="card">
+            <h3>Food Providers</h3>
+            <p>{{ total_donors|default(0) }}</p>
+            <span>View providers →</span>
+        </a>
+
+        <a href="/admin/customers" class="card">
+            <h3>Customers</h3>
+            <p>{{ total_customers|default(0) }}</p>
+            <span>View customers →</span>
+        </a>
+
+        <a href="/admin/food" class="card">
+            <h3>Total Food Listings</h3>
+            <p>{{ total_food|default(0) }}</p>
+            <span>View food listings →</span>
+        </a>
+
+        <a href="/admin/orders" class="card">
+            <h3>Total Orders</h3>
+            <p>{{ total_orders|default(0) }}</p>
+            <span>View all orders →</span>
+        </a>
+
+    </div>
+
+
+    <!-- NOTIFICATIONS -->
+
+    <div class="section" id="notifications">
+
+        <h2>🔔 Admin Notifications</h2>
+
+        {% if notifications %}
+
+            {% for notification in notifications %}
+
+            <div class="notification
+                {% if not notification.is_read %}unread{% endif %}">
+
+                <div>
+                    <h4>{{ notification.title }}</h4>
+
+                    <p>{{ notification.message }}</p>
+
+                    <div class="notification-type">
+                        {{ notification.notification_type|replace('_', ' ')|title }}
+                    </div>
+
+                    <small>
+                        {{ notification.created_at }}
+                    </small>
+                </div>
+
+                {% if not notification.is_read %}
+                <form method="POST"
+                      action="{{ url_for('mark_notification_read', notification_id=notification.id) }}">
+
+                    <button type="submit" class="mark-read">
+                        Mark as Read
+                    </button>
+
+                </form>
+                {% endif %}
+
+            </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p class="empty">No notifications available.</p>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- ADMIN CONTROL -->
+
+    <div class="section">
+        <h2>Admin Control Panel</h2>
+
+        <p>
+            Manage registered users, food providers, customers,
+            food listings and customer orders.
+
+            Monitor new registrations and food orders through
+            the notification system.
+        </p>
+    </div>
+
+</div>
+
+
+<footer>
+    © 2026 MealBridge | Admin Panel
+</footer>
+
+</body>
+</html>
